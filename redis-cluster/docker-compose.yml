@@ -1,0 +1,131 @@
+#version: '3.8'
+#services:
+#  redis-node-0:
+#    image: bitnami/redis-cluster:latest
+#    ports:
+#      - "7000:6379"
+#    depends_on:
+#      - redis-node-1
+#      - redis-node-2
+#    environment:
+#      - REDIS_CLUSTER_REPLICAS=0
+#      - REDIS_NODES=redis-node-0 redis-node-1 redis-node-2
+#      - REDIS_CLUSTER_CREATOR=yes
+#      - REDIS_PASSWORD=bitnami
+#      - REDISCLI_AUTH=bitnami
+#    volumes:
+#      - redis_data_0:/bitnami/redis/data
+#
+#  redis-node-1:
+#    image: bitnami/redis-cluster:latest
+#    environment:
+#      - REDIS_NODES=redis-node-0 redis-node-1 redis-node-2
+#      - REDIS_PASSWORD=bitnami
+#    volumes:
+#      - redis_data_1:/bitnami/redis/data
+#
+#  redis-node-2:
+#    image: bitnami/redis-cluster:latest
+#    environment:
+#      - REDIS_NODES=redis-node-0 redis-node-1 redis-node-2
+#      - REDIS_PASSWORD=bitnami
+#    volumes:
+#      - redis_data_2:/bitnami/redis/data
+#
+#volumes:
+#  redis_data_0:
+#  redis_data_1:
+#  redis_data_2:
+
+version: "3.7"
+
+services:
+  # Node 0
+  redis-node-0:
+    image: docker.io/bitnami/redis-cluster:7.4
+    volumes:
+      - redis_cluster_data_0:/bitnami/redis/data
+    environment:
+      - "REDIS_PASSWORD=bitnami"
+      - "REDIS_NODES=redis-node-0 redis-node-1 redis-node-2 redis-node-3 redis-node-4 redis-node-5"
+    ports:
+      - "6379:6379"
+
+  # Node 1
+  redis-node-1:
+    image: docker.io/bitnami/redis-cluster:7.4
+    volumes:
+      - redis_cluster_data_1:/bitnami/redis/data
+    environment:
+      - "REDIS_PASSWORD=bitnami"
+      - "REDIS_NODES=redis-node-0 redis-node-1 redis-node-2 redis-node-3 redis-node-4 redis-node-5"
+
+  # Node 2
+  redis-node-2:
+    image: docker.io/bitnami/redis-cluster:7.4
+    volumes:
+      - redis_cluster_data_2:/bitnami/redis/data
+    environment:
+      - "REDIS_PASSWORD=bitnami"
+      - "REDIS_NODES=redis-node-0 redis-node-1 redis-node-2 redis-node-3 redis-node-4 redis-node-5"
+
+  # Node 3
+  redis-node-3:
+    image: docker.io/bitnami/redis-cluster:7.4
+    volumes:
+      - redis_cluster_data_3:/bitnami/redis/data
+    environment:
+      - "REDIS_PASSWORD=bitnami"
+      - "REDIS_NODES=redis-node-0 redis-node-1 redis-node-2 redis-node-3 redis-node-4 redis-node-5"
+
+  # Node 4
+  redis-node-4:
+    image: docker.io/bitnami/redis-cluster:7.4
+    volumes:
+      - redis_cluster_data_4:/bitnami/redis/data
+    environment:
+      - "REDIS_PASSWORD=bitnami"
+      - "REDIS_NODES=redis-node-0 redis-node-1 redis-node-2 redis-node-3 redis-node-4 redis-node-5"
+
+  # Node 5
+  # Config the cluster
+  redis-node-5:
+    image: docker.io/bitnami/redis-cluster:7.4
+    volumes:
+      - redis_cluster_data_5:/bitnami/redis/data
+    depends_on:
+      - redis-node-0
+      - redis-node-1
+      - redis-node-2
+      - redis-node-3
+      - redis-node-4
+    environment:
+      - "REDIS_PASSWORD=bitnami"
+      - "REDISCLI_AUTH=bitnami"
+      - "REDIS_CLUSTER_REPLICAS=1"
+      - "REDIS_NODES=redis-node-0 redis-node-1 redis-node-2 redis-node-3 redis-node-4 redis-node-5"
+      - "REDIS_CLUSTER_CREATOR=yes"
+
+  # Web UI
+  redis-insight:
+    image: redis/redisinsight
+    restart: always
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight_data:/data
+
+volumes:
+  redis_cluster_data_0:
+    driver: local
+  redis_cluster_data_1:
+    driver: local
+  redis_cluster_data_2:
+    driver: local
+  redis_cluster_data_3:
+    driver: local
+  redis_cluster_data_4:
+    driver: local
+  redis_cluster_data_5:
+    driver: local
+  redisinsight_data:

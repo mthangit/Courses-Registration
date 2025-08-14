@@ -1,0 +1,115 @@
+spring:
+    application:
+        name: courses-registration
+
+    datasource:
+        url: jdbc:mysql://localhost:3306/order_db
+        username: root
+        password: 123456
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        hikari:
+            maximum-pool-size: 50
+            minimum-idle: 20
+
+    jpa:
+        hibernate:
+          ddl-auto: update
+        show-sql: true
+        properties:
+            hibernate:
+                format_sql: true
+    redis:
+        host: localhost
+        port: 6379
+        database: 0
+        timeout: 2000ms
+    timeout: 2000ms
+
+    lettuce:
+        pool:
+            max-active: 64
+            max-idle: 16
+            min-idle: 8
+            max-wait: 200ms
+        shutdown-timeout: 100ms
+
+    kafka:
+        bootstrap-servers: localhost:9092
+        consumer:
+            group-id: courses-registration-group
+            auto-offset-reset: earliest
+            key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+            value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+        producer:
+            key-serializer: org.apache.kafka.common.serialization.StringSerializer
+            value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+# Swagger/OpenAPI Configuration
+springdoc:
+    api-docs:
+        path: /api-docs
+    swagger-ui:
+        path: /swagger-ui.html
+        enabled: true
+        try-it-out-enabled: true
+        filter: true
+        tags-sorter: alpha
+        operations-sorter: alpha
+    show-actuator: false
+
+management:
+    server:
+        port: 8080  # Changed from 8082 to avoid conflicts
+    tracing:
+        enabled: true
+        sampling:
+            probability: 1.0
+        exclude-patterns: /actuator/**
+        propagation:
+            type: w3c
+    otlp:
+        tracing:
+            endpoint: http://localhost:4318/v1/traces
+    observations:
+        key-values:
+            application: ${spring.application.name}
+        enabled: true
+    endpoints:
+        web:
+            exposure:
+                include: health,info,metrics,prometheus
+            base-path: /actuator
+        health:
+            show-details: always
+        metrics:
+            enabled: true
+        prometheus:
+            enabled: true
+    metrics:
+        enabled:
+            system: true
+            jvm: true
+        export:
+            prometheus:
+                enabled: true
+                step: 10s
+        distribution:
+            percentiles-histogram:
+                coupon.application.duration: true
+                cache.operation.duration: true
+                database.query.duration: true
+                http.server.requests: true
+            percentiles:
+                coupon.application.duration: 0.5, 0.95, 0.99
+                cache.operation.duration: 0.5, 0.95, 0.99
+                database.query.duration: 0.5, 0.95, 0.99
+                http.server.requests: 0.5, 0.95, 0.99
+        tags:
+            application: ${spring.application.name}
+            service: courses-registration
+            environment: development
+
+otel:
+    instrumentation:
+        logback:
+            enabled: true
